@@ -26,13 +26,15 @@ VARIABLES = ("temperature_2m_mean,temperature_2m_max,temperature_2m_min,"
 
 
 def find_city(name):
-    """The latitude, longitude and full name of a city."""
+    """The latitude, longitude and full location name of a city."""
     answer = requests.get(GEOCODING_API, params={"name": name, "count": 1, "language": "en"},
                           timeout=30).json()
     if not answer.get("results"):
         raise SystemExit(f"No city called {name!r}. Check the spelling.")
     place = answer["results"][0]
-    return place["latitude"], place["longitude"], f"{place['name']}, {place['country']}"
+    location = ", ".join(part for part in
+                         (place["name"], place.get("admin1"), place["country"]) if part)
+    return place["latitude"], place["longitude"], location
 
 
 def download_weather(latitude, longitude):
