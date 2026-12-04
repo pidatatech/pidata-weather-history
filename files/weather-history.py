@@ -8,7 +8,7 @@ matplotlib.use("Agg")                      # draw into a file, not a window
 import matplotlib.pyplot as plt
 
 # ---- the lines you change ----
-CITY = "Madrid"                 # any city in the world
+CITY = "Eucha"                 # any city in the world
 PLAN = "city trip"              # one of the plans below
 PLANS = {   # the high of the day (°C), no rain, hours of sun
     "city trip": {"high": (17, 27), "dry": True, "sun": 0},
