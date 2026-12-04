@@ -10,10 +10,10 @@ import matplotlib.pyplot as plt
 # ---- the lines you change ----
 CITY = "Eucha"                 # any city in the world
 PLAN = "city trip"              # one of the plans below
-PLANS = {   # the high of the day (°C), no rain, hours of sun
-    "city trip": {"high": (17, 27), "dry": True, "sun": 0},
-    "beach":     {"high": (26, 34), "dry": True, "sun": 9},
-    "hiking":    {"high": (10, 22), "dry": True, "sun": 0},
+PLANS = {   # the high of the day (°F), no rain, hours of sun
+    "city trip": {"high": (63, 81), "dry": True, "sun": 0},
+    "beach":     {"high": (79, 93), "dry": True, "sun": 9},
+    "hiking":    {"high": (50, 72), "dry": True, "sun": 0},
 }
 # ------------------------------
 
@@ -41,6 +41,7 @@ def download_weather(latitude, longitude):
         "latitude": latitude, "longitude": longitude,
         "start_date": f"{FIRST_YEAR}-01-01", "end_date": f"{LAST_YEAR}-12-31",
         "daily": VARIABLES, "timezone": "auto", "models": "era5",
+        "temperature_unit": "fahrenheit",
     }
     response = requests.get(ARCHIVE_API, params=params, timeout=300)
     if response.status_code == 429:
@@ -53,7 +54,7 @@ def download_weather(latitude, longitude):
 
 def load_weather(city):
     """Download the weather of a city once, then read it from the saved file."""
-    path = Path(f"weather_{city.lower().replace(' ', '_')}.csv")
+    path = Path(f"weather_{city.lower().replace(' ', '_')}_fahrenheit.csv")
     if not path.exists():
         latitude, longitude, _ = find_city(city)
         download_weather(latitude, longitude).to_csv(path)
@@ -71,9 +72,9 @@ def good_days(weather, rules):
 
 
 def describe(rules):
-    """The rules of a plan in words, e.g. "high of 17 to 27 °C, no rain"."""
+    """The rules of a plan in words, e.g. "high of 63 to 81 °F, no rain"."""
     low, high = rules["high"]
-    words = f"high of {low} to {high} °C"
+    words = f"high of {low} to {high} °F"
     if rules["dry"]:
         words += ", no rain"
     if rules["sun"]:
@@ -136,7 +137,7 @@ def main():
     print(f"   {'':<16}{'good days':>11}{'typical high':>15}{'rainy days':>13}")
     for w in best:
         row = weeks.loc[w]
-        print(f"   {week_dates(w):<16}{row['good']:>10.0f}%{row['high']:>12.0f} °C{row['rainy']:>12.0f}%")
+        print(f"   {week_dates(w):<16}{row['good']:>10.0f}%{row['high']:>12.0f} °F{row['rainy']:>12.0f}%")
 
     print("\nGOOD DAYS PER MONTH\n")
     monthly = good_days(weather, rules).groupby(weather.index.month).mean() * 100
